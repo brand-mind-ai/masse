@@ -39,38 +39,6 @@
   }
   function waLink(text) { return "https://wa.me/" + WA_NUMBER + (text ? "?text=" + encodeURIComponent(text) : ""); }
 
-  /* Colour modes: Dark always loads first; Day and Night are a choice for this visit only (not saved) */
-  var root = document.documentElement, themeMeta = $('meta[name="theme-color"]');
-  var MODE_BG = { dark: "#040405", day: "#62666E", night: "#01000E" };
-  $$("[data-set-mode]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var m = b.getAttribute("data-set-mode");
-      if (m === "dark") root.removeAttribute("data-mode"); else root.setAttribute("data-mode", m);
-      $$("[data-set-mode]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      if (themeMeta) themeMeta.setAttribute("content", MODE_BG[m]);
-    });
-  });
-
-  /* Ambient light: --p runs 0 to 1 down the page; CSS drifts the background glow with it */
-  var ticking = false;
-  function setProgress() {
-    ticking = false;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    root.style.setProperty("--p", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
-  }
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(setProgress); } }, { passive: true });
-    setProgress();
-  }
-
-  /* Section sheen runs only while the section is on screen */
-  if ("IntersectionObserver" in window) {
-    var sio = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { en.target.classList.toggle("live", en.isIntersecting); });
-    }, { threshold: 0.15 });
-    $$(".sheen").forEach(function (s) { sio.observe(s); });
-  }
-
   /* Header + mobile menu */
   var header = $("[data-header]");
   function onScroll() { header.classList.toggle("is-solid", window.scrollY > 12); }
@@ -182,7 +150,7 @@
     LANDMARKS.forEach(function (l) {
       var zi = l[1], rad = (R[zi] + R[zi + 1]) / 2, a = (l[2] - 90) * Math.PI / 180;
       var x = C + rad * Math.cos(a), y = C + rad * Math.sin(a);
-      svg.appendChild(el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 2, class: "ring-dot" }));
+      svg.appendChild(el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 2, fill: "#C29A4C", "pointer-events": "none" }));
       svg.appendChild(el("text", { x: x.toFixed(1), y: (y + 11).toFixed(1), class: "ring-place" }, l[0]));
     });
     svg.appendChild(el("circle", { cx: C, cy: C, r: R[0], class: "ring-center" }));
